@@ -1,21 +1,21 @@
 import {useEffect, useState} from "react";
 import {
-  FaArrowDown,
-  FaArrowRight,
-  FaArrowUpRightFromSquare,
-  FaBars,
-  FaBriefcase,
-  FaCheck,
-  FaCode,
-  FaDownload,
-  FaEnvelope,
-  FaGithub,
-  FaLinkedin,
-  FaLocationDot,
-  FaMoon,
-  FaSun,
-  FaUserGroup,
-  FaXmark,
+    FaArrowDown,
+    FaArrowRight,
+    FaArrowUpRightFromSquare,
+    FaBars,
+    FaBriefcase,
+    FaCheck,
+    FaCode,
+    FaDownload,
+    FaEnvelope,
+    FaGithub,
+    FaLinkedin,
+    FaLocationDot,
+    FaMoon,
+    FaSun,
+    FaUserGroup,
+    FaXmark,
 } from "react-icons/fa6";
 import {certifications} from "./data";
 import {certificate} from "./types";
@@ -122,7 +122,7 @@ const experience = [
 ];
 
 const SectionHeading = ({eyebrow, title, description}: { eyebrow: string; title: string; description?: string }) => (
-    <div className="section-heading">
+    <div className="section-heading reveal">
         <span className="eyebrow">{eyebrow}</span>
         <h2>{title}</h2>
         {description && <p>{description}</p>}
@@ -130,7 +130,7 @@ const SectionHeading = ({eyebrow, title, description}: { eyebrow: string; title:
 );
 
 const CertificateCard = ({item}: { item: certificate }) => (
-    <article className="certificate-card">
+    <article className="certificate-card reveal">
         <a className="certificate-image" href={item.url} target="_blank" rel="noreferrer"
            aria-label={`View ${item.name} certificate`}>
             {item.imgSrc && <img src={item.imgSrc} alt={item.alt || item.name} loading="lazy"/>}
@@ -157,6 +157,38 @@ function App() {
         window.localStorage.setItem("portfolio-theme", theme);
         document.documentElement.style.colorScheme = theme;
     }, [theme]);
+
+    useEffect(() => {
+        const revealElements = document.querySelectorAll<HTMLElement>(".reveal");
+
+        // Keep content visible when motion is disabled or IntersectionObserver is unavailable.
+        if (
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            !("IntersectionObserver" in window)
+        ) {
+            revealElements.forEach((element) => element.classList.add("is-visible"));
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries, currentObserver) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        currentObserver.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                threshold: 0.08,
+                rootMargin: "0px 0px -24px 0px",
+            }
+        );
+
+        revealElements.forEach((element) => observer.observe(element));
+
+        return () => observer.disconnect();
+    }, []);
 
     const closeMenu = () => setMenuOpen(false);
 
@@ -260,7 +292,7 @@ function App() {
                 <section className="section-wrap section-block" id="about">
                     <SectionHeading eyebrow="A little about me" title="Quality is more than finding bugs."
                                     description="I enjoy understanding the system behind the feature — and building the confidence to ship it."/>
-                    <div className="about-layout">
+                    <div className="about-layout reveal">
                         <div className="about-main">
                             <p>I'm a Senior Automation Engineer / SDET with <strong>8+ years of experience</strong> in
                                 Quality Engineering, specializing in test automation, framework development, and
@@ -293,7 +325,7 @@ function App() {
                                     description="A snapshot of the teams, products, and engineering challenges I've contributed to."/>
                     <div className="timeline">
                         {experience.map((job, index) => (
-                            <article className="timeline-item" key={job.company}>
+                            <article className="timeline-item reveal" key={job.company}>
                                 <div className="timeline-marker"><span>{String(index + 1).padStart(2, "0")}</span></div>
                                 <div className="timeline-card">
                                     <div className="timeline-top">
@@ -313,7 +345,7 @@ function App() {
                                     description="A few examples of the automation systems, workflows, and improvements I've worked on."/>
                     <div className="project-grid">
                         {projects.map((project) => (
-                            <article className="project-card" key={project.number}>
+                            <article className="project-card reveal" key={project.number}>
                                 <div className="project-topline">
                                     <span>{project.number} / 04</span><span>{project.category}</span></div>
                                 <h3>{project.title}</h3>
@@ -332,7 +364,7 @@ function App() {
                                     description="A practical mix of automation, programming, API testing, and delivery tooling."/>
                     <div className="skills-grid">
                         {skills.map((group, index) => (
-                            <article className="skill-card" key={group.title}>
+                            <article className="skill-card reveal" key={group.title}>
                                 <span className="skill-index">0{index + 1}</span><h3>{group.title}</h3>
                                 <div className="tag-list">{group.items.map((item) => <span
                                     key={item}>{item}</span>)}</div>
@@ -350,7 +382,7 @@ function App() {
                 </section>
 
                 <section className="section-wrap contact-section" id="contact">
-                    <div className="contact-panel">
+                    <div className="contact-panel reveal">
                         <div className="contact-copy">
                             <span className="eyebrow">Have an opportunity in mind?</span>
                             <h2>Let's build something <span>reliable.</span></h2>
